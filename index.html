@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initiation au DOM - HTML &amp; JavaScript</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Initiation au DOM</h1>
+    <p class="subtitle">Comprendre et manipuler le Document Object Model avec JavaScript</p>
+</header>
+
+<nav id="nav-sommaire">
+    <h2>Sommaire</h2>
+    <ul>
+        <li><a href="#section-intro">Introduction au DOM</a></li>
+        <li><a href="#section-selectionner">Selectionner des elements</a></li>
+        <li><a href="#section-contenu">Modifier le contenu</a></li>
+        <li><a href="#section-styles">Modifier les styles</a></li>
+        <li><a href="#section-classes">Manipuler les classes</a></li>
+        <li><a href="#section-attributs">Manipuler les attributs</a></li>
+        <li><a href="#section-creer">Creer et supprimer des elements</a></li>
+        <li><a href="#section-events">Gerer les evenements</a></li>
+        <li><a href="#section-traverser">Naviguer dans le DOM</a></li>
+        <li><a href="#section-playground">Terrain de jeu</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <!-- ==================== INTRODUCTION ==================== -->
+    <section id="section-intro" class="section">
+        <h2>Qu'est-ce que le DOM ?</h2>
+        <div class="explanation">
+            <p>Le <strong>DOM (Document Object Model)</strong> est une representation en arbre de votre page HTML.
+            Chaque element HTML devient un <strong>noeud</strong> (node) dans cet arbre, que JavaScript peut lire et modifier.</p>
+            <p>Quand le navigateur charge une page HTML, il construit le DOM en memoire. JavaScript peut ensuite :</p>
+            <ul>
+                <li>Selectionner des elements</li>
+                <li>Modifier leur contenu, leurs styles, leurs attributs</li>
+                <li>Creer ou supprimer des elements</li>
+                <li>Reagir aux actions de l'utilisateur (clics, saisie...)</li>
+            </ul>
+        </div>
+        <div class="demo-box">
+            <h3>Visualisation : structure DOM de cette page</h3>
+            <div class="dom-tree">
+                <pre>
+document
+ └── html
+      ├── head
+      │    ├── meta
+      │    ├── title
+      │    └── link
+      └── body
+           ├── header
+           │    ├── h1
+           │    └── p
+           ├── nav
+           │    └── ul
+           │         └── li (x10)
+           └── main
+                └── section (x10)
+                </pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SELECTIONNER ==================== -->
+    <section id="section-selectionner" class="section">
+        <h2>1. Selectionner des elements</h2>
+        <div class="explanation">
+            <p>Avant de modifier un element, il faut le <strong>selectionner</strong>. JavaScript offre plusieurs methodes :</p>
+        </div>
+
+        <!-- getElementById -->
+        <div class="example-block">
+            <h3>document.getElementById()</h3>
+            <p class="description">Selectionne <strong>un seul element</strong> par son attribut <code>id</code>. Retourne <code>null</code> si aucun element n'est trouve.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// HTML : &lt;p id="mon-paragraphe"&gt;Bonjour !&lt;/p&gt;
+const element = document.getElementById('mon-paragraphe');
+console.log(element.textContent); // "Bonjour !"</code></pre>
+            </div>
+            <div class="demo-box">
+                <p id="demo-getbyid">Je suis un paragraphe avec l'id "demo-getbyid"</p>
+                <button onclick="demoGetById()">Tester getElementById</button>
+                <div class="result" id="result-getbyid"></div>
+            </div>
+        </div>
+
+        <!-- querySelector -->
+        <div class="example-block">
+            <h3>document.querySelector()</h3>
+            <p class="description">Selectionne <strong>le premier element</strong> correspondant a un selecteur CSS. Tres flexible !</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// Selectionner par classe
+const el1 = document.querySelector('.ma-classe');
+
+// Selectionner par tag
+const el2 = document.querySelector('h1');
+
+// Selecteur complexe
+const el3 = document.querySelector('nav ul li:first-child');
+
+// Selectionner par attribut
+const el4 = document.querySelector('[data-role="admin"]');</code></pre>
+            </div>
+            <div class="demo-box">
+                <div class="demo-qs-container">
+                    <p class="demo-qs-item" data-color="rouge">Element 1 (rouge)</p>
+                    <p class="demo-qs-item" data-color="bleu">Element 2 (bleu)</p>
+                    <p class="demo-qs-item" data-color="vert">Element 3 (vert)</p>
+                </div>
+                <button onclick="demoQuerySelector()">Tester querySelector('.demo-qs-item')</button>
+                <button onclick="demoQuerySelectorAttr()">Tester querySelector('[data-color="bleu"]')</button>
+                <div class="result" id="result-qs"></div>
+            </div>
+        </div>
+
+        <!-- querySelectorAll -->
+        <div class="example-block">
+            <h3>document.querySelectorAll()</h3>
+            <p class="description">Selectionne <strong>tous les elements</strong> correspondant a un selecteur CSS. Retourne une <code>NodeList</code>.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const elements = document.querySelectorAll('.ma-classe');
+
+// Parcourir avec forEach
+elements.forEach(el => {
+    console.log(el.textContent);
+});
+
+// Ou avec une boucle for...of
+for (const el of elements) {
+    console.log(el.textContent);
+}</code></pre>
+            </div>
+            <div class="demo-box">
+                <ul id="demo-qsa-list">
+                    <li class="fruit">Pomme</li>
+                    <li class="fruit">Banane</li>
+                    <li class="legume">Carotte</li>
+                    <li class="fruit">Fraise</li>
+                    <li class="legume">Brocoli</li>
+                </ul>
+                <button onclick="demoQuerySelectorAll('.fruit')">Selectionner tous les .fruit</button>
+                <button onclick="demoQuerySelectorAll('.legume')">Selectionner tous les .legume</button>
+                <div class="result" id="result-qsa"></div>
+            </div>
+        </div>
+
+        <!-- getElementsByClassName & getElementsByTagName -->
+        <div class="example-block">
+            <h3>Autres methodes de selection</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// Par nom de classe - retourne une HTMLCollection (live)
+const items = document.getElementsByClassName('item');
+
+// Par nom de balise - retourne une HTMLCollection (live)
+const paragraphes = document.getElementsByTagName('p');
+
+// Difference cle :
+// - querySelectorAll retourne une NodeList STATIQUE
+// - getElementsBy* retourne une HTMLCollection DYNAMIQUE
+//   (se met a jour automatiquement si le DOM change)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CONTENU ==================== -->
+    <section id="section-contenu" class="section">
+        <h2>2. Modifier le contenu</h2>
+        <div class="explanation">
+            <p>Une fois un element selectionne, on peut modifier ce qu'il contient.</p>
+        </div>
+
+        <!-- textContent -->
+        <div class="example-block">
+            <h3>textContent</h3>
+            <p class="description">Recupere ou modifie le <strong>texte brut</strong> d'un element (ignore les balises HTML).</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const el = document.getElementById('mon-element');
+
+// Lire le contenu texte
+console.log(el.textContent);
+
+// Modifier le contenu texte
+el.textContent = 'Nouveau texte';
+
+// Les balises HTML sont affichees en texte brut
+el.textContent = '&lt;strong&gt;Gras&lt;/strong&gt;';
+// Affiche : "&lt;strong&gt;Gras&lt;/strong&gt;" (pas en gras)</code></pre>
+            </div>
+            <div class="demo-box">
+                <p id="demo-textcontent">Texte original</p>
+                <input type="text" id="input-textcontent" placeholder="Nouveau texte...">
+                <button onclick="demoTextContent()">Modifier avec textContent</button>
+                <button onclick="resetTextContent()">Reinitialiser</button>
+                <div class="result" id="result-textcontent"></div>
+            </div>
+        </div>
+
+        <!-- innerHTML -->
+        <div class="example-block">
+            <h3>innerHTML</h3>
+            <p class="description">Recupere ou modifie le <strong>contenu HTML</strong> d'un element (interprete les balises).</p>
+            <div class="warning">
+                Attention : <code>innerHTML</code> peut creer des failles de securite (XSS) si utilise avec des donnees utilisateur non validees.
+            </div>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const el = document.getElementById('mon-element');
+
+// Lire le contenu HTML
+console.log(el.innerHTML);
+
+// Modifier avec du HTML
+el.innerHTML = '&lt;strong&gt;Texte en gras&lt;/strong&gt;';
+
+// Ajouter du contenu
+el.innerHTML += '&lt;em&gt; et en italique&lt;/em&gt;';</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-innerhtml">Contenu original</div>
+                <button onclick="demoInnerHTML()">Inserer du HTML avec innerHTML</button>
+                <button onclick="resetInnerHTML()">Reinitialiser</button>
+                <div class="result" id="result-innerhtml"></div>
+            </div>
+        </div>
+
+        <!-- innerText vs textContent -->
+        <div class="example-block">
+            <h3>innerText vs textContent</h3>
+            <p class="description">Deux proprietes similaires mais avec des differences subtiles.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// textContent :
+// - Retourne TOUT le texte, meme celui cache par CSS
+// - Plus rapide (ne declenche pas de recalcul de mise en page)
+// - Inclut le contenu des &lt;script&gt; et &lt;style&gt;
+
+// innerText :
+// - Retourne uniquement le texte VISIBLE
+// - Tient compte du CSS (display:none, visibility...)
+// - Plus lent (necessite un recalcul de mise en page)</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-innertext">
+                    Texte visible
+                    <span style="display:none">Texte cache</span>
+                    <span style="visibility:hidden">Texte invisible</span>
+                </div>
+                <button onclick="demoInnerText()">Comparer innerText et textContent</button>
+                <div class="result" id="result-innertext"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== STYLES ==================== -->
+    <section id="section-styles" class="section">
+        <h2>3. Modifier les styles</h2>
+        <div class="explanation">
+            <p>JavaScript peut modifier les styles CSS d'un element directement via la propriete <code>style</code>.</p>
+        </div>
+
+        <div class="example-block">
+            <h3>element.style</h3>
+            <p class="description">Permet de modifier les styles <strong>inline</strong> d'un element. Les proprietes CSS en kebab-case deviennent camelCase.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const el = document.getElementById('mon-element');
+
+// Modifier une propriete
+el.style.color = 'red';
+el.style.backgroundColor = '#333';  // background-color -> backgroundColor
+el.style.fontSize = '20px';        // font-size -> fontSize
+el.style.border = '2px solid blue';
+el.style.padding = '10px';
+el.style.borderRadius = '8px';     // border-radius -> borderRadius
+
+// Lire un style inline
+console.log(el.style.color); // "red"
+
+// Supprimer un style inline
+el.style.color = '';
+
+// Lire le style calcule (y compris CSS externe)
+const computed = window.getComputedStyle(el);
+console.log(computed.fontSize);</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-style" class="style-target">Modifiez mon style !</div>
+                <div class="controls-grid">
+                    <label>Couleur du texte :
+                        <input type="color" id="style-color" value="#000000" onchange="demoStyleColor()">
+                    </label>
+                    <label>Couleur de fond :
+                        <input type="color" id="style-bg" value="#e8f4f8" onchange="demoStyleBg()">
+                    </label>
+                    <label>Taille du texte :
+                        <input type="range" id="style-size" min="12" max="40" value="16" oninput="demoStyleSize()">
+                        <span id="style-size-label">16px</span>
+                    </label>
+                    <label>Bordure arrondie :
+                        <input type="range" id="style-radius" min="0" max="30" value="4" oninput="demoStyleRadius()">
+                        <span id="style-radius-label">4px</span>
+                    </label>
+                </div>
+                <button onclick="resetStyles()">Reinitialiser les styles</button>
+                <div class="result" id="result-style"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CLASSES ==================== -->
+    <section id="section-classes" class="section">
+        <h2>4. Manipuler les classes CSS</h2>
+        <div class="explanation">
+            <p>Plutot que de modifier les styles directement, il est souvent preferable de manipuler les <strong>classes CSS</strong> avec <code>classList</code>.</p>
+        </div>
+
+        <div class="example-block">
+            <h3>element.classList</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const el = document.getElementById('mon-element');
+
+// Ajouter une classe
+el.classList.add('active');
+
+// Supprimer une classe
+el.classList.remove('active');
+
+// Basculer une classe (ajouter si absente, retirer si presente)
+el.classList.toggle('active');
+
+// Verifier si une classe est presente
+if (el.classList.contains('active')) {
+    console.log("L'element est actif !");
+}
+
+// Remplacer une classe par une autre
+el.classList.replace('ancien', 'nouveau');
+
+// Ajouter plusieurs classes
+el.classList.add('classe1', 'classe2', 'classe3');</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-classlist" class="classlist-target">
+                    Manipulez mes classes !
+                </div>
+                <div class="button-group">
+                    <button onclick="demoClassAdd()">add('highlight')</button>
+                    <button onclick="demoClassRemove()">remove('highlight')</button>
+                    <button onclick="demoClassToggle()">toggle('rounded')</button>
+                    <button onclick="demoClassToggleBig()">toggle('big-text')</button>
+                    <button onclick="demoClassToggleShadow()">toggle('shadow')</button>
+                </div>
+                <div class="result" id="result-classlist"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ATTRIBUTS ==================== -->
+    <section id="section-attributs" class="section">
+        <h2>5. Manipuler les attributs</h2>
+        <div class="explanation">
+            <p>Chaque element HTML peut avoir des attributs (<code>id</code>, <code>class</code>, <code>src</code>, <code>href</code>, <code>data-*</code>...) que JavaScript peut lire et modifier.</p>
+        </div>
+
+        <div class="example-block">
+            <h3>getAttribute / setAttribute / removeAttribute</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const el = document.getElementById('mon-element');
+
+// Lire un attribut
+const id = el.getAttribute('id');
+const classe = el.getAttribute('class');
+
+// Definir ou modifier un attribut
+el.setAttribute('title', 'Mon titre au survol');
+el.setAttribute('data-info', 'valeur personnalisee');
+
+// Supprimer un attribut
+el.removeAttribute('title');
+
+// Verifier si un attribut existe
+if (el.hasAttribute('data-info')) {
+    console.log('Attribut present !');
+}
+
+// Acces direct aux attributs courants
+el.id = 'nouvel-id';
+el.className = 'nouvelle-classe';
+
+// data-* avec dataset
+el.dataset.info = 'valeur';       // data-info="valeur"
+el.dataset.userId = '42';         // data-user-id="42"
+console.log(el.dataset.info);     // "valeur"</code></pre>
+            </div>
+            <div class="demo-box">
+                <a id="demo-attr" href="https://example.com" target="_blank" title="Lien original" data-count="0">
+                    Je suis un lien avec des attributs
+                </a>
+                <div class="button-group">
+                    <button onclick="demoAttrRead()">Lire les attributs</button>
+                    <button onclick="demoAttrSet()">Modifier le href</button>
+                    <button onclick="demoAttrTitle()">Modifier le title</button>
+                    <button onclick="demoAttrData()">Incrementer data-count</button>
+                </div>
+                <div class="result" id="result-attr"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CREER / SUPPRIMER ==================== -->
+    <section id="section-creer" class="section">
+        <h2>6. Creer et supprimer des elements</h2>
+        <div class="explanation">
+            <p>JavaScript peut dynamiquement ajouter ou retirer des elements du DOM.</p>
+        </div>
+
+        <!-- createElement + appendChild -->
+        <div class="example-block">
+            <h3>createElement + appendChild</h3>
+            <p class="description">Cree un nouvel element en memoire puis l'ajoute au DOM.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// Etape 1 : Creer l'element
+const newDiv = document.createElement('div');
+
+// Etape 2 : Configurer l'element
+newDiv.textContent = 'Je suis un nouvel element !';
+newDiv.classList.add('ma-classe');
+newDiv.id = 'mon-nouvel-element';
+newDiv.setAttribute('data-role', 'message');
+
+// Etape 3 : L'ajouter au DOM (a la fin du parent)
+document.getElementById('conteneur').appendChild(newDiv);
+
+// Creer un element avec du HTML complexe
+const card = document.createElement('article');
+card.innerHTML = `
+    &lt;h3&gt;Titre&lt;/h3&gt;
+    &lt;p&gt;Description&lt;/p&gt;
+`;</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-create-container" class="element-container">
+                    <p class="placeholder">Les elements apparaitront ici...</p>
+                </div>
+                <input type="text" id="input-create" placeholder="Texte du nouvel element...">
+                <div class="button-group">
+                    <button onclick="demoCreateElement()">Creer un element</button>
+                    <button onclick="demoClearAll()">Tout supprimer</button>
+                </div>
+                <div class="result" id="result-create"></div>
+            </div>
+        </div>
+
+        <!-- insertBefore, prepend, before, after -->
+        <div class="example-block">
+            <h3>Methodes d'insertion avancees</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const parent = document.getElementById('liste');
+const reference = parent.children[1]; // 2e enfant
+
+// Inserer AVANT un element de reference
+const newEl = document.createElement('li');
+newEl.textContent = 'Insere avant le 2e';
+parent.insertBefore(newEl, reference);
+
+// Inserer au DEBUT du parent
+parent.prepend(newEl);
+
+// Inserer APRES un element (methode moderne)
+reference.after(newEl);
+
+// Inserer AVANT un element (methode moderne)
+reference.before(newEl);
+
+// Remplacer un element
+parent.replaceChild(newEl, reference);</code></pre>
+            </div>
+            <div class="demo-box">
+                <ul id="demo-insert-list">
+                    <li>Element A</li>
+                    <li>Element B</li>
+                    <li>Element C</li>
+                </ul>
+                <div class="button-group">
+                    <button onclick="demoInsertBefore()">insertBefore (avant B)</button>
+                    <button onclick="demoPrepend()">prepend (au debut)</button>
+                    <button onclick="demoAppendChild()">appendChild (a la fin)</button>
+                    <button onclick="demoResetList()">Reinitialiser la liste</button>
+                </div>
+                <div class="result" id="result-insert"></div>
+            </div>
+        </div>
+
+        <!-- removeChild / remove -->
+        <div class="example-block">
+            <h3>Supprimer des elements</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// Methode classique : removeChild
+const parent = document.getElementById('conteneur');
+const enfant = document.getElementById('a-supprimer');
+parent.removeChild(enfant);
+
+// Methode moderne : remove()
+const el = document.getElementById('a-supprimer');
+el.remove(); // Plus simple !
+
+// Vider un conteneur
+parent.innerHTML = '';
+// ou
+while (parent.firstChild) {
+    parent.removeChild(parent.firstChild);
+}</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-remove-container" class="element-container">
+                    <div class="removable-item">Element 1 <button onclick="removeSelf(this)">X</button></div>
+                    <div class="removable-item">Element 2 <button onclick="removeSelf(this)">X</button></div>
+                    <div class="removable-item">Element 3 <button onclick="removeSelf(this)">X</button></div>
+                    <div class="removable-item">Element 4 <button onclick="removeSelf(this)">X</button></div>
+                </div>
+                <div class="button-group">
+                    <button onclick="demoRemoveFirst()">Supprimer le premier</button>
+                    <button onclick="demoRemoveLast()">Supprimer le dernier</button>
+                    <button onclick="demoResetRemove()">Reinitialiser</button>
+                </div>
+                <div class="result" id="result-remove"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== EVENTS ==================== -->
+    <section id="section-events" class="section">
+        <h2>7. Gerer les evenements</h2>
+        <div class="explanation">
+            <p>Les <strong>evenements</strong> permettent de reagir aux actions de l'utilisateur : clics, saisie clavier, survol, etc.</p>
+        </div>
+
+        <!-- addEventListener -->
+        <div class="example-block">
+            <h3>addEventListener()</h3>
+            <p class="description">La methode recommandee pour attacher des evenements. On peut attacher plusieurs ecouteurs au meme element.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const bouton = document.getElementById('mon-bouton');
+
+// Syntaxe de base
+bouton.addEventListener('click', function(event) {
+    console.log('Bouton clique !');
+    console.log('Element cible :', event.target);
+});
+
+// Avec une fonction flechee
+bouton.addEventListener('click', (e) => {
+    console.log('Position du clic :', e.clientX, e.clientY);
+});
+
+// Avec une fonction nommee (necessaire pour removeEventListener)
+function handleClick(e) {
+    console.log('Clic !');
+}
+bouton.addEventListener('click', handleClick);
+
+// Retirer l'ecouteur
+bouton.removeEventListener('click', handleClick);</code></pre>
+            </div>
+            <div class="demo-box">
+                <button id="demo-event-btn" class="event-btn">Cliquez-moi !</button>
+                <div id="demo-event-zone" class="event-zone">
+                    Survolez cette zone et deplacez la souris
+                </div>
+                <div class="result" id="result-event"></div>
+            </div>
+        </div>
+
+        <!-- Types d'evenements courants -->
+        <div class="example-block">
+            <h3>Types d'evenements courants</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>// Souris
+element.addEventListener('click', handler);       // clic
+element.addEventListener('dblclick', handler);     // double-clic
+element.addEventListener('mouseenter', handler);   // survol (entree)
+element.addEventListener('mouseleave', handler);   // survol (sortie)
+element.addEventListener('mousemove', handler);    // mouvement
+
+// Clavier
+element.addEventListener('keydown', handler);      // touche enfoncee
+element.addEventListener('keyup', handler);        // touche relachee
+
+// Formulaires
+element.addEventListener('input', handler);        // saisie en cours
+element.addEventListener('change', handler);       // valeur modifiee
+element.addEventListener('submit', handler);       // soumission
+element.addEventListener('focus', handler);        // focus recu
+element.addEventListener('blur', handler);         // focus perdu
+
+// Document
+document.addEventListener('DOMContentLoaded', handler); // DOM pret
+window.addEventListener('load', handler);          // page chargee
+window.addEventListener('resize', handler);        // redimensionnement
+window.addEventListener('scroll', handler);        // defilement</code></pre>
+            </div>
+            <div class="demo-box">
+                <h4>Testez les evenements clavier :</h4>
+                <input type="text" id="demo-keyboard" placeholder="Tapez quelque chose..." class="large-input">
+                <div class="result" id="result-keyboard"></div>
+
+                <h4>Testez les evenements de formulaire :</h4>
+                <input type="text" id="demo-focus" placeholder="Cliquez ici pour le focus..." class="large-input">
+                <div class="result" id="result-focus"></div>
+            </div>
+        </div>
+
+        <!-- L'objet event -->
+        <div class="example-block">
+            <h3>L'objet Event</h3>
+            <p class="description">Chaque gestionnaire recoit un objet <code>event</code> contenant des informations utiles.</p>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>element.addEventListener('click', function(event) {
+    event.target;          // L'element qui a declenche l'evenement
+    event.currentTarget;   // L'element sur lequel l'ecouteur est attache
+    event.type;            // Le type d'evenement ("click")
+    event.clientX;         // Position X de la souris
+    event.clientY;         // Position Y de la souris
+    event.key;             // Touche pressee (pour keydown/keyup)
+    event.preventDefault();   // Empecher le comportement par defaut
+    event.stopPropagation();  // Empecher la propagation
+});</code></pre>
+            </div>
+            <div class="demo-box">
+                <a href="https://example.com" id="demo-prevent" onclick="return false;">
+                    Ce lien ne naviguera pas grace a preventDefault()
+                </a>
+                <button onclick="demoPreventDefault()">Voir le code de preventDefault</button>
+                <div class="result" id="result-prevent"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== NAVIGUER ==================== -->
+    <section id="section-traverser" class="section">
+        <h2>8. Naviguer dans le DOM</h2>
+        <div class="explanation">
+            <p>On peut parcourir l'arbre DOM pour acceder aux elements parents, enfants ou voisins.</p>
+        </div>
+
+        <div class="example-block">
+            <h3>Proprietes de navigation</h3>
+            <div class="code-block">
+                <div class="code-header">JavaScript</div>
+                <pre><code>const el = document.getElementById('mon-element');
+
+// Acceder au parent
+el.parentElement;           // Element parent
+el.parentNode;              // Noeud parent (peut etre non-element)
+
+// Acceder aux enfants
+el.children;                // HTMLCollection des elements enfants
+el.firstElementChild;       // Premier enfant element
+el.lastElementChild;        // Dernier enfant element
+el.childElementCount;       // Nombre d'enfants elements
+el.childNodes;              // Tous les noeuds (texte inclus)
+
+// Acceder aux voisins (freres/soeurs)
+el.previousElementSibling;  // Element precedent
+el.nextElementSibling;      // Element suivant
+
+// Element le plus proche correspondant a un selecteur
+el.closest('.conteneur');   // Remonte dans l'arbre</code></pre>
+            </div>
+            <div class="demo-box">
+                <div id="demo-nav-parent" class="nav-parent">
+                    <span>Parent</span>
+                    <div id="demo-nav-container" class="nav-container">
+                        <div class="nav-child" id="child-1">Enfant 1</div>
+                        <div class="nav-child selected" id="child-2">Enfant 2 (selectionne)</div>
+                        <div class="nav-child" id="child-3">Enfant 3</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button onclick="demoNavParent()">parentElement</button>
+                    <button onclick="demoNavChildren()">children</button>
+                    <button onclick="demoNavPrev()">previousElementSibling</button>
+                    <button onclick="demoNavNext()">nextElementSibling</button>
+                    <button onclick="demoNavClosest()">closest('.nav-parent')</button>
+                    <button onclick="demoNavReset()">Reinitialiser</button>
+                </div>
+                <div class="result" id="result-nav"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PLAYGROUND ==================== -->
+    <section id="section-playground" class="section">
+        <h2>9. Terrain de jeu</h2>
+        <div class="explanation">
+            <p>Ecrivez votre propre code JavaScript pour manipuler la zone ci-dessous. Experimentez !</p>
+        </div>
+
+        <div class="example-block">
+            <div class="playground-layout">
+                <div class="playground-editor">
+                    <div class="code-header">Votre code JavaScript</div>
+                    <textarea id="playground-code" spellcheck="false">// Essayez ces exemples :
+
+// 1. Creer un element
+const titre = document.createElement('h3');
+titre.textContent = 'Bonjour le DOM !';
+titre.style.color = '#e74c3c';
+
+const zone = document.getElementById('playground-zone');
+zone.appendChild(titre);
+
+// 2. Ajouter un paragraphe
+const p = document.createElement('p');
+p.textContent = 'Ce texte a ete cree avec JavaScript.';
+p.style.fontStyle = 'italic';
+zone.appendChild(p);
+
+// 3. Creer un bouton interactif
+const btn = document.createElement('button');
+btn.textContent = 'Cliquez-moi !';
+btn.style.cssText = 'padding:8px 16px; cursor:pointer;';
+btn.addEventListener('click', () => {
+    btn.textContent = 'Merci ! (' + new Date().toLocaleTimeString() + ')';
+});
+zone.appendChild(btn);</textarea>
+                </div>
+                <div class="playground-output">
+                    <div class="code-header">Resultat</div>
+                    <div id="playground-zone" class="playground-result"></div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button onclick="runPlayground()" class="btn-run">Executer le code</button>
+                <button onclick="clearPlayground()">Effacer le resultat</button>
+            </div>
+            <div class="result" id="result-playground"></div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Initiation au DOM - HTML, CSS &amp; JavaScript</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
